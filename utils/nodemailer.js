@@ -1,4 +1,5 @@
 const nodemailer = require("nodemailer");
+require("dotenv").config()
 
 let transporter = nodemailer.createTransport({
   host: "smtp.gmail.com",
@@ -7,7 +8,7 @@ let transporter = nodemailer.createTransport({
 
   auth: {
     user: "jaziqayub00@gmail.com",
-    pass: "<app-password>",
+    pass: process.env.MAILER_PASS
   }
 });
 
