@@ -769,3 +769,84 @@ body {
   }
 }
 
+
+/* laptops & tablets - same layout as the 1536 screen, fixed px values turned into vw (px / 15.36) so everything scales together */
+@media (min-width: 769px) and (max-width: 1535px) {
+  .heroSection {
+    position: relative;
+  }
+  .imgHero {
+    position: absolute;
+    left: 46.88vw;
+    top: 3.39vw;
+    bottom: auto;
+  }
+  .imgHero > img {
+    width: 42.32vw;
+    height: 29.3vw;
+  }
+  .imgHero2 {
+    position: absolute;
+    left: 78.13vw;
+    top: 3.65vw;
+    bottom: auto;
+  }
+  .imgHero2 > img {
+    width: 19.53vw;
+  }
+
+  .featureImgs > div > img {
+    width: 18.23vw;
+    height: 20.83vw;
+  }
+  .blinking-text {
+    margin-left: 54.69vw;
+  }
+
+  .chooseImg .grid1 img {
+    top: -5.86vw;
+    margin-left: 1.3vw;
+  }
+  .chooseImg .chaar img {
+    top: -14.32vw;
+    margin-left: 7.49vw;
+  }
+
+  .customize {
+    margin-top: -9.77vw;
+    height: auto;
+    min-height: 57.29vw;
+  }
+  .customImg {
+    height: 57.29vw;
+  }
+  .customImg1 img {
+    width: 19.53vw;
+  }
+  .customImg2 img {
+    top: -11.07vw;
+    margin-left: 9.44vw;
+  }
+  .customImg3 img {
+    top: -32.55vw;
+    margin-left: 35.16vw;
+  }
+  .customImg4 img {
+    top: -78.78vw;
+    margin-left: 43.95vw;
+  }
+  .customWrite {
+    margin-top: 13.54vw;
+  }
+
+  .testimonial-container {
+    min-width: 0;
+    max-width: 65.1vw;
+  }
+  .arrow-left {
+    left: -13.02vw;
+  }
+  .arrow-right {
+    right: -13.02vw;
+  }
+}
