@@ -850,3 +850,41 @@ body {
     right: -13.02vw;
   }
 }
+
+/***jaybee***/
+/* tablets - text columns get narrow here so giving them a bit more room */
+@media (min-width: 769px) and (max-width: 1100px) {
+  .featureSection > .featureWrite > button {
+    min-width: fit-content;
+  }
+  .chooseWrite {
+    height: auto;
+  }
+  .customize {
+    margin-top: 0;
+  }
+  .customHeading > h1,
+  .customHeading > p {
+    margin-left: 3rem;
+  }
+  .customGrid div {
+    margin-left: 3rem;
+  }
+}
+
+/***jaybee***/
+/* 480px wide customGrid doesnt fit below ~1260 */
+@media (min-width: 769px) and (max-width: 1260px) {
+  .customGrid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+    width: 100%;
+  }
+}
+
+/***jaybee***/
+@media (min-width: 769px) and (max-width: 1000px) {
+  .herohead1 > p {
+    font-size: 3.2rem;
+  }
+}
