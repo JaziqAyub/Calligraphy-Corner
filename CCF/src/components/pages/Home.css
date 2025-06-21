@@ -888,3 +888,18 @@ body {
     font-size: 3.2rem;
   }
 }
+
+/***jaybee***/
+/* mobile fixes */
+@media (max-width: 768px) {
+  .featureSection > .featureWrite {
+    width: 100%;
+  }
+  .blinking-text {
+    top: 0;
+    margin: 0 auto 2rem;
+    width: auto;
+    text-align: center;
+  }
+}
+
