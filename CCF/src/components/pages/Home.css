@@ -8,7 +8,8 @@ body {
 
 .heroSection {
   /* border: 1px solid red; */
-  width: 99vw;
+  /***jaybee***/
+  width: 100%; /* was 99vw, left a white strip on the right side */
   height: 70vh;
   margin: 0;
   background-color: #3e5b52; /*midnight green*/
@@ -769,7 +770,7 @@ body {
   }
 }
 
-
+/***jaybee***/
 /* laptops & tablets - same layout as the 1536 screen, fixed px values turned into vw (px / 15.36) so everything scales together */
 @media (min-width: 769px) and (max-width: 1535px) {
   .heroSection {
