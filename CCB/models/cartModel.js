@@ -8,8 +8,9 @@ const cartSchema = new mongoose.Schema({
       quantity: { type: Number, required: true, default: 1 },
     },
   ],
-  createdOn: { type: Date, default: Date.now() },
-  updatedOn: { type: Date, default: Date.now() },
+  /***jaybee***/
+  createdOn: { type: Date, default: Date.now },
+  updatedOn: { type: Date, default: Date.now },
 });
 
 const Cart = mongoose.model("Cart", cartSchema);

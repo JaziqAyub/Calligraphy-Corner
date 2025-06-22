@@ -14,7 +14,8 @@ const paymentSchema = new mongoose.Schema({
     default: "pending",
   },
   payer: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
-  paymentOn: { type: Date, default: Date.now() },
+  /***jaybee***/
+  paymentOn: { type: Date, default: Date.now },
 });
 
 const Payment = mongoose.model("Payment", paymentSchema);
