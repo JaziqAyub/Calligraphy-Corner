@@ -24,8 +24,9 @@ const userSchema = new mongoose.Schema({
   orders: [{type: mongoose.Schema.Types.ObjectId, ref: "Order" }],
   items: [{type: mongoose.Schema.Types.ObjectId, ref: "Item"}],
   cart: [{ type: mongoose.Schema.Types.ObjectId, ref: "Cart" }],
-  createdOn: { type: Date, default: Date.now() },
-  updatedOn: { type: Date, default: Date.now() },
+  /***jaybee***/
+  createdOn: { type: Date, default: Date.now },
+  updatedOn: { type: Date, default: Date.now },
 });
 
 const User = mongoose.model("User", userSchema);

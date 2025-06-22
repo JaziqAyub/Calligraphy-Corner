@@ -11,8 +11,9 @@ const itemSchema = new mongoose.Schema({
   picUrls :[{ type: String }],
   isActive: { type: Boolean , default :false},
   discount : {type :Number},
-  createdOn: { type: Date, default: Date.now() },
-  updatedOn: { type: Date, default: Date.now() },
+  /***jaybee***/
+  createdOn: { type: Date, default: Date.now },
+  updatedOn: { type: Date, default: Date.now },
 });
 
 const Item = mongoose.model("Item", itemSchema);
