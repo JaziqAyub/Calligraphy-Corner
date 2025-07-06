@@ -1,2 +1,5 @@
 node_modules/
 .env
+# /***jaybee***/
+# uploaded pictures (local dev), dont commit them
+CCuploads/
