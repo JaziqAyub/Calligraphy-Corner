@@ -1,11 +1,26 @@
 const { User } = require("../models/userModel");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
-const { transporter } = require("../utils/nodemailer");
+/***jaybee***/
+const { sendMail } = require("../utils/nodemailer");
 const { messageHandler } = require("../utils/messageHandler");
 const { uploadToCloud } = require("../utils/cloudinary");
 const { Item } = require("../models/itemModel");
+/***jaybee***/
+const { Cart } = require("../models/cartModel");
+const fs = require("fs");
 require("dotenv").config();
+
+/***jaybee***/
+// frontend url for links in mails (reset password)
+const clientUrl = (process.env.CLIENT_URL || "http://localhost:3000").split(",")[0];
+
+// secure only in production (https), in production the frontend calls the api through vercel /api so cookie is same site
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "Lax",
+};
 
 const registerHandler = async (req, res) => {
   try {
@@ -17,6 +32,15 @@ const registerHandler = async (req, res) => {
 
     if (!username || !email || !password) {
       return res.status(400).json({ message: "All credentials required" });
+    }
+    /***jaybee***/
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
+      return res.status(400).json({ message: "Please enter a valid email." });
+    }
+    if (password.length < 6) {
+      return res
+        .status(400)
+        .json({ message: "Password should be at least 6 characters." });
     }
     const findUser = await User.findOne({ email });
     if (findUser) {
@@ -36,6 +60,8 @@ const registerHandler = async (req, res) => {
     }
   } catch (error) {
     console.error(error);
+    /***jaybee***/
+    res.status(500).json({ message: "Server Error" });
   }
 };
 
@@ -63,27 +89,44 @@ const loginHandler = async (req, res) => {
 
     const userId = user._id;
     const secretKey = process.env.SECRET_KEY;
-    const token = jwt.sign({ userId }, secretKey);
+    /***jaybee***/
+    const token = jwt.sign({ userId }, secretKey, { expiresIn: "30d" });
 
     if (token) {
       res.cookie("token", token, {
         //saving token in cookies
         maxAge: 1000 * 60 * 60 * 24 * 30, //1month
-        httpOnly: true,
-        secure: false,
-        sameSite: "Lax",
+        /***jaybee***/
+        ...cookieOptions,
       });
     }
+
+    /***jaybee***/
+    // never send the password hash to frontend
+    const safeUser = user.toObject();
+    delete safeUser.password;
 
     return res.status(200).json({
       message: "Logged in successfully!",
       token: token,
       userId: userId,
-      user,
+      /***jaybee***/
+      user: safeUser,
     });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "server Error!" });
+  }
+};
+
+/***jaybee***/
+const logoutHandler = async (req, res) => {
+  try {
+    res.clearCookie("token", cookieOptions);
+    return res.status(200).json({ message: "Logged out successfully!" });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server Error" });
   }
 };
 
@@ -107,7 +150,12 @@ const forgotPassHandler = async (req, res) => {
     const id = user._id;
 
     // const passwordResetLink = `http://localhost:4011/user/password/reset/${id}`; for backend
-    const passwordResetLink = `http://localhost:3000/user/resetPass/${id}`; // for frontEnd
+    /***jaybee***/
+    // token is signed with the current password hash, so the link stops working once the password is changed (one time use)
+    const resetToken = jwt.sign({ userId: id }, process.env.SECRET_KEY + user.password, {
+      expiresIn: "15m",
+    });
+    const passwordResetLink = `${clientUrl}/user/resetPass/${id}?token=${resetToken}`; // for frontEnd
 
     // const sendMail = await transporter.sendMail({
 
@@ -126,26 +174,16 @@ const forgotPassHandler = async (req, res) => {
     //   });
     // }
 
-    transporter.sendMail(
-      {
-        from: "jaziqayub00@gmail.com",
-        to: email,
-        // bcc : "services@stylehouse.world",
-        subject: "Password reset Link ",
-        text: passwordResetLink,
-        // html : "<h1> ur pass link is here all the css in the html string will be inline </h1>"
-      },
-      (reject, resolve) => {
-        if (reject) {
-          console.log(reject);
-          return res.status(500).json({ message: "Server Error" });
-        }
+    /***jaybee***/
+    await sendMail({
+      to: email,
+      subject: "Calligraphy Corner - Reset your password",
+      text: `Hi ${user.username},\n\nClick the link below to reset your password. It works for 15 minutes.\n\n${passwordResetLink}\n\nIf you didn't ask for this, just ignore this mail.\n\nCalligraphy Corner`,
+    });
 
-        return res.status(200).json({
-          message: "Password Rest link sent to your mail Succesfully",
-        });
-      }
-    );
+    return res.status(200).json({
+      message: "Password Rest link sent to your mail Succesfully",
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server Error" });
@@ -172,7 +210,8 @@ const resetPassHandler = async (req, res) => {
 
     // })
 
-    const { newPass, confirmPass } = req.body;
+    /***jaybee***/
+    const { newPass, confirmPass, token } = req.body;
 
     const { userId } = req.params;
 
@@ -181,7 +220,30 @@ const resetPassHandler = async (req, res) => {
     }
 
     if (newPass !== confirmPass) {
-      return res.status(400).json("Password Does not match!");
+      /***jaybee***/
+      return res.status(400).json({ message: "Password Does not match!" });
+    }
+
+    /***jaybee***/
+    if (newPass.length < 6) {
+      return res
+        .status(400)
+        .json({ message: "Password should be at least 6 characters." });
+    }
+
+    // check the token from the mail link
+    const resetUser = await User.findById(userId);
+    if (!resetUser || !token) {
+      return res
+        .status(400)
+        .json({ message: "Reset link is invalid or expired" });
+    }
+    try {
+      jwt.verify(token, process.env.SECRET_KEY + resetUser.password);
+    } catch (err) {
+      return res
+        .status(400)
+        .json({ message: "Reset link is invalid or expired" });
     }
 
     const hashPass = await bcrypt.hash(newPass, 10);
@@ -222,6 +284,9 @@ const deleteUserHandler = async (req, res) => {
       return res.status(404).json({ message: "Password does not match" });
     }
     await User.findByIdAndDelete(userId);
+    /***jaybee***/
+    await Cart.deleteOne({ user: userId });
+    res.clearCookie("token", cookieOptions);
     return res.status(200).json({ message: "User deleted successfuly!" });
   } catch (error) {
     console.error(error);
@@ -232,9 +297,12 @@ const deleteUserHandler = async (req, res) => {
 const getUser = async (req, res) => {
   try {
     const userId = req.userId;
-    const user = await User.findById(userId).populate({
-      path: "items",
-    });
+    /***jaybee***/
+    const user = await User.findById(userId)
+      .select("-password")
+      .populate({
+        path: "items",
+      });
 
     if (user) {
       res.status(200).json({ message: "User Found", payload: user });
@@ -251,9 +319,11 @@ const changePasshandler = async (req, res) => {
   try {
     // const { email } = req.body;
 
-    const { email, oldPass, newPass, confirmPass } = req.body;
+    /***jaybee***/
+    // logged in user (from isAuthenticated), not the email from body
+    const { oldPass, newPass, confirmPass } = req.body;
 
-    if (!email || !oldPass || !newPass || !confirmPass) {
+    if (!oldPass || !newPass || !confirmPass) {
       return res.status(400).json({
         message: "All fields are required.",
       });
@@ -265,7 +335,14 @@ const changePasshandler = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ email });
+    /***jaybee***/
+    if (newPass.length < 6) {
+      return res
+        .status(400)
+        .json({ message: "Password should be at least 6 characters." });
+    }
+
+    const user = await User.findById(req.userId);
 
     if (!user) {
       return res.status(400).json({ messgae: "User not found!" });
@@ -276,7 +353,8 @@ const changePasshandler = async (req, res) => {
     if (verifyPass) {
       const hashPass = await bcrypt.hash(newPass, 10);
 
-      await User.findOneAndUpdate(user._id, {
+      /***jaybee***/
+      await User.findByIdAndUpdate(user._id, {
         password: hashPass,
       });
 
@@ -304,12 +382,28 @@ const uploadItemPic = async (req, res) => {
     }
 
     if (user.role == "admin") {
-      const { image } = req.body;
-      const upload = await uploadToCloud(image);
+      /***jaybee***/
+      // multer puts the file in req.file (not req.body)
+      if (!req.file) {
+        return messageHandler(res, 400, "Please choose a picture");
+      }
+      let picUrl;
+      if (process.env.CLOUD_NAME) {
+        const upload = await uploadToCloud(req.file.path);
+        fs.unlink(req.file.path, () => {}); // temp file not needed after cloudinary
+        if (!upload) {
+          return messageHandler(res, 500, "Picture upload failed, try again");
+        }
+        picUrl = upload.secure_url;
+      } else {
+        // no cloudinary in .env (local dev) - keep file in CCuploads, index.js serves it on /uploads
+        picUrl = `${req.protocol}://${req.get("host")}/uploads/${req.file.filename}`;
+      }
 
-      item.picUrls = upload.secure_url;
+      /***jaybee***/
+      item.picUrls = [picUrl];
       await item.save();
-      return messageHandler(res, 200, "Uploaded Successfully", upload);
+      return messageHandler(res, 200, "Uploaded Successfully", item);
     } else {
       return messageHandler(
         res,
@@ -326,6 +420,8 @@ const uploadItemPic = async (req, res) => {
 module.exports = {
   registerHandler,
   loginHandler,
+  /***jaybee***/
+  logoutHandler,
   forgotPassHandler,
   resetPassHandler,
   deleteUserHandler,
