@@ -33,6 +33,8 @@ const isAuthenticated = async (req, res, next) => {
     });
   } catch (error) {
     console.log(error);
+    /***jaybee***/
+    return messageHandler(res, 500, "Server error");
   }
 };
 
