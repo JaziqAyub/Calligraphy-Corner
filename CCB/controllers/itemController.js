@@ -4,16 +4,18 @@ const { messageHandler } = require("../utils/messageHandler");
 
 const createItem = async (req, res) => {
   try {
-    const adminUserId = "677c2491b6d0c2f95fdb0211";
+    /***jaybee***/
+    // admin check is done by isAdmin middleware on the route now (no hardcoded admin id)
     const userId = req.userId;
     const user = await User.findById(userId)
-    if (userId !== adminUserId) {
-      return messageHandler(res, 404, "Only the admin can create items.");
-    }
     const { itemTitle, itemCost, discount, description, category, role } =
       req.body;
     if (!itemTitle || !itemCost || !description ) {
       return messageHandler(res, 400, "All details of items requireed");
+    }
+    /***jaybee***/
+    if (Number(itemCost) <= 0 || Number(discount || 0) < 0 || Number(discount || 0) > 100) {
+      return messageHandler(res, 400, "Cost should be more than 0 and discount between 0 and 100");
     }
     const newItem = await Item({
       //getting Item from itemModel cause its its schema
@@ -39,7 +41,8 @@ const createItem = async (req, res) => {
 
 const getAllItems = async (req, res) => {
   try {
-    const items = await Item.find();
+    /***jaybee***/
+    const items = await Item.find().sort({ createdOn: -1 });
     if (items) {
       messageHandler(
         res,
@@ -64,11 +67,12 @@ const getItemById = async (req, res) => {
     return messageHandler(res, 200, "Item found", item);
   } catch (error) {
     console.log(error);
-    if (error.response && (error.response.status === 400 || 404 || 500)) {
-      toast.error(error.response.data.message || "server Error");
-    } else {
-      toast.error("An unexpected error occurred!");
+    /***jaybee***/
+    // toast is frontend only, here we just send the error back (bad id = CastError)
+    if (error.name === "CastError") {
+      return messageHandler(res, 404, "Item not found");
     }
+    return messageHandler(res, 500, "Server error");
   }
 };
 
@@ -84,7 +88,8 @@ const editItemById = async (req, res) => {
     if (!user) {
       return messageHandler(res, 404, "User not found");
     }
-    if (item.itemCreator.toString() === !userId) {
+    /***jaybee***/
+    if (item.itemCreator && item.itemCreator.toString() !== userId) {
       return messageHandler(
         res,
         403,
@@ -93,8 +98,13 @@ const editItemById = async (req, res) => {
     }
     const { itemTitle, itemCost, description, category, discount } = req.body;
 
-    if (!itemTitle || !itemCost || !discount || !description || !category) {
+    /***jaybee***/
+    // discount can be 0, so checking it seperately
+    if (!itemTitle || !itemCost || discount === undefined || discount === "" || !description || !category) {
       return messageHandler(res, 400, "All details of items requireed");
+    }
+    if (Number(itemCost) <= 0 || Number(discount) < 0 || Number(discount) > 100) {
+      return messageHandler(res, 400, "Cost should be more than 0 and discount between 0 and 100");
     }
 
     item.itemTitle = itemTitle;
@@ -102,6 +112,8 @@ const editItemById = async (req, res) => {
     item.discount = discount;
     item.description = description;
     item.category = category;
+    /***jaybee***/
+    item.updatedOn = Date.now();
     const updateService = await item.save();
     if (updateService) {
       return messageHandler(res, 200, "Updated Successfuly");
@@ -117,6 +129,8 @@ const editItemById = async (req, res) => {
     // }
   } catch (error) {
     console.log(error);
+    /***jaybee***/
+    return messageHandler(res, 500, "Server error");
   }
 };
 
@@ -127,9 +141,14 @@ const deleteItemById = async (req, res) => {
     if (!item) {
       return messageHandler(res, 404, "Item not found");
     }
+    /***jaybee***/
+    // remove it from the creators items list too
+    await User.findByIdAndUpdate(item.itemCreator, { $pull: { items: item._id } });
     return messageHandler(res, 200, "Item Deleted");
   } catch (error) {
     console.log(error);
+    /***jaybee***/
+    return messageHandler(res, 500, "Server error");
   }
 };
 
