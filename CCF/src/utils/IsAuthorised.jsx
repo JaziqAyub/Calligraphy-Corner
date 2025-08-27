@@ -1,8 +1,13 @@
-import axios from "axios";
-import { useCallback, useEffect } from "react";
+/***jaybee***/
+import { useContext, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { ContextJ } from "../context/Store";
 //CUSTOM HOOK USED IN SECUREPROFILE.JSX
-export const IsAuthorised = () => {
+/***jaybee***/
+// token is in an httpOnly cookie now (js can't read it), so we use the user that Store
+// already fetched from /getUser. adminOnly = true for admin pages.
+// returns true when the page can be shown
+export const IsAuthorised = (adminOnly = false) => {
   const navigate = useNavigate();
   // const token = localStorage.getItem("token")
   // console.log("token" + token)
@@ -18,24 +23,21 @@ export const IsAuthorised = () => {
   //     }
   // }
 
-  // same method thru get and sending token through params
-    const verifyToken = useCallback( async (token) => {
-    const url = `http://localhost:4011/user/isAuth/${token}`;
-    const res = await axios.get(url, token);
-    if (res.status === 200 && res.data.message === "Token verified") {
-      navigate("/user/secureprofile");
-      console.log(res)
-    } else {
-      navigate("/user/login");
-    }
-    },[navigate])
+  /***jaybee***/
+  const { user, authChecked } = useContext(ContextJ);
+
+  const loggedIn = !!(user && user._id);
+  const allowed = loggedIn && (!adminOnly || user.role === "admin");
+
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      return navigate("/user/login");
-    } else {
-      verifyToken(token);
+    if (!authChecked) return; // still checking
+    if (!loggedIn) {
+      navigate("/user/login");
+    } else if (!allowed) {
+      navigate("/");
     }
-  }, [navigate, verifyToken]);
+  }, [authChecked, loggedIn, allowed, navigate]);
+
+  return authChecked && allowed;
 };
 export default IsAuthorised;
