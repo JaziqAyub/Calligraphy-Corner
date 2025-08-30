@@ -17,20 +17,41 @@ const Store = () => {
     username: "",
     user: {}, //to get whole user
     item: [],
+    /***jaybee***/
+    authChecked: false, // true once we know if someone is logged in or not
+    itemsLoaded: false,
+    currentItem: {}, // single item for edit form (item stays the list)
+    cart: [],
   });
+
+  /***jaybee***/
+  // backend sends the reason in message, fallback when server is down
+  const errorMessage = (error, fallback = "Server error") =>
+    (error.response && error.response.data && error.response.data.message) ||
+    fallback;
+
   // getUser of  backend
   const fetchData = useCallback(async () => {
     // if (!userId) return;
     try {
       const response = await api.get("/getUser");
-      console.log(response);
       setStore((prev) => ({
         ...prev,
         username: response.data.payload.username,
         user: response.data.payload,
+        /***jaybee***/
+        authChecked: true,
       }));
     } catch (error) {
-      console.log(error);
+      /***jaybee***/
+      // not logged in (or cookie expired)
+      setStore((prev) => ({
+        ...prev,
+        username: "",
+        user: {},
+        cart: [],
+        authChecked: true,
+      }));
     }
   }, []);
 
@@ -40,13 +61,27 @@ const Store = () => {
     // if (!userId) return;
     try {
       const response = await api.get("/items/all");
-      console.log(response);
       setStore((prev) => ({
         ...prev,
-        item: response.data.payload
+        item: response.data.payload,
+        /***jaybee***/
+        itemsLoaded: true,
       }));
     } catch (error) {
       console.log(error);
+      /***jaybee***/
+      setStore((prev) => ({ ...prev, itemsLoaded: true }));
+    }
+  }, []);
+
+  /***jaybee***/
+  //cart
+  const fetchCart = useCallback(async () => {
+    try {
+      const res = await api.get("/cart");
+      setStore((prev) => ({ ...prev, cart: res.data.payload.items || [] }));
+    } catch (error) {
+      setStore((prev) => ({ ...prev, cart: [] }));
     }
   }, []);
 
@@ -64,26 +99,27 @@ const Store = () => {
     try {
       setStore((prev) => ({ ...prev, loading: true }));
       const response = await api.post(`/user/login`, formData); //for cookies
-      console.log(response);
       if (response.data.message === "Logged in successfully!") {
         // localStorage.setItem("token", response.data.token);
         // localStorage.setItem("userId", response.data.userId);
         toast.success(response.data.message);
-        setTimeout(() => {
-          navigate("/user/secureprofile");
-        }, 3000);
+        /***jaybee***/
+        // load the user right away so navbar/cart update, admin goes to dashboard
+        await fetchData();
+        fetchCart();
+        navigate(
+          response.data.user.role === "admin"
+            ? "/admin/profile"
+            : "/user/secureprofile"
+        );
       } else if (response.data.message === "All credentials Required!") {
         toast.success(response.data.message);
       } else {
         toast.error(response.data.message);
       }
     } catch (error) {
-      if (error.response.status === 400) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error("Server error");
-        console.error(error);
-      }
+      /***jaybee***/
+      toast.error(errorMessage(error));
     } finally {
       setStore((prev) => ({ ...prev, loading: false }));
     }
@@ -104,27 +140,25 @@ const Store = () => {
         toast.error(response.data.message);
       }
     } catch (error) {
-      if (error.response.status === 400) {
-        toast.error(error.response.data.message);
-      } else {
-        toast.error("Server error");
-      }
-
-      console.error(error);
+      /***jaybee***/
+      toast.error(errorMessage(error));
     }
   };
 
   //reset
-  const handleChangePass = async (e, userId, formData) => {
+  /***jaybee***/
+  // token comes from the mail link (?token=)
+  const handleChangePass = async (e, userId, formData, token) => {
     e.preventDefault();
     const url = `/user/password/reset/${userId}`;
     try {
-      const res = await api.put(url, formData);
+      /***jaybee***/
+      const res = await api.put(url, { ...formData, token });
       toast.success(res.data.message);
-      console.log(res);
+      navigate("/user/login");
     } catch (error) {
-      toast.error(error.response.data.message);
-      console.log(error);
+      /***jaybee***/
+      toast.error(errorMessage(error));
     }
   };
 
@@ -134,10 +168,9 @@ const Store = () => {
     try {
       const res = await api.post(`/user/forgotPass`, formData);
       toast.success(res.data.message);
-      console.log(res);
     } catch (error) {
-      console.error(error);
-      toast.error(error.response.data.message);
+      /***jaybee***/
+      toast.error(errorMessage(error));
     }
   };
 
@@ -146,16 +179,39 @@ const Store = () => {
     e.preventDefault();
     try {
       const res = await api.post(`/user/delete`, { password: password });
-      toast.success(res.data.message);
       localStorage.clear();
       toast.success(res.data.message);
-      console.log(res);
-      setTimeout(() => {
-        navigate("/");
-      }, [3000]);
+      /***jaybee***/
+      setStore((prev) => ({ ...prev, username: "", user: {}, cart: [] }));
+      navigate("/");
     } catch (error) {
-      console.error(error);
-      toast.error(error.response.data.message);
+      /***jaybee***/
+      toast.error(errorMessage(error));
+    }
+  };
+
+  /***jaybee***/
+  //logout - cookie is httpOnly so backend has to clear it
+  const handleLogout = async () => {
+    try {
+      await api.post("/user/logout");
+    } catch (error) {
+      console.log(error);
+    }
+    setStore((prev) => ({ ...prev, username: "", user: {}, cart: [] }));
+    toast.success("Logged out");
+    navigate("/");
+  };
+
+  //change password from account page
+  const changePassword = async (formData) => {
+    try {
+      const res = await api.post("/user/changePassword", formData);
+      toast.success(res.data.message);
+      return true;
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return false;
     }
   };
 
@@ -171,6 +227,8 @@ const Store = () => {
       }
     } catch (error) {
       console.log(error);
+      /***jaybee***/
+      toast.error(errorMessage(error));
       return false;
       // if (error.status === 400) {
       //   toast.error("All credentials required");
@@ -192,12 +250,17 @@ const Store = () => {
       );
       if (res.status === 200) {
         // toast.success("Upload success");
+        /***jaybee***/
+        fetchItem();
+        fetchData();
         return true;
       }
       toast.error("Submit failed");
       // navigate("/shop");
     } catch (error) {
       console.error(error);
+      /***jaybee***/
+      toast.error(errorMessage(error, "Upload failed"));
       return false;
     } finally {
       setStore((prev) => ({ ...prev, loading: false }));
@@ -211,12 +274,16 @@ const Store = () => {
       const res = await api.delete(`/item/delete/${itemId}`);
       if (res) {
         toast.success("Item deleted successfuly!");
+        /***jaybee***/
+        fetchItem();
+        fetchData();
       } else {
         toast.error("Some error!");
       }
     } catch (error) {
       console.log(error);
-      toast.error("Server error!");
+      /***jaybee***/
+      toast.error(errorMessage(error));
     } finally {
       setStore((prev) => ({ ...prev, loading: false }));
     }
@@ -230,15 +297,15 @@ const Store = () => {
       const res = await api.put(`/item/edit?itemId=${itemId}`, formData);
       if (res.status === 200) {
         toast.success(res.data.message);
+        /***jaybee***/
+        fetchItem();
+        fetchData();
         return true;
       }
     } catch (error) {
       console.log(error);
-      if (error.response && (error.response.status === 400 || 404 || 500)) {
-        toast.error(error.response.data.message || "server Error");
-      } else {
-        toast.error("An unexpected error occurred!");
-      }
+      /***jaybee***/
+      toast.error(errorMessage(error));
       return false;
     } finally {
       setStore((prev) => ({ ...prev, loading: false }));
@@ -250,15 +317,15 @@ const Store = () => {
     try {
       const res = await api.get(`/items/item?itemId=${itemId}`);
       if (res.status === 200) {
-        setStore((prev) => ({ ...prev, item: res.data.payload }));
+        /***jaybee***/
+        // currentItem, not item - item is the list of all items (shop uses it)
+        setStore((prev) => ({ ...prev, currentItem: res.data.payload }));
+        return res.data.payload;
       }
     } catch (error) {
       console.log(error);
-      if (error.response && (error.response.status === 400 || 404 || 500)) {
-        toast.error(error.response.data.message || "server Error");
-      } else {
-        toast.error("An unexpected error occurred!");
-      }
+      /***jaybee***/
+      toast.error(errorMessage(error));
     }
   }, []);
 
@@ -271,6 +338,8 @@ const Store = () => {
       );
       if (res) {
         // toast.success("Order Created Successfuly, please initiate the payment");
+        /***jaybee***/
+        toast.success("Order placed successfully!");
         const orderId = res.data.payload._id;
         navigate(`/payment/${orderId}`);
       } else {
@@ -278,7 +347,113 @@ const Store = () => {
       }
     } catch (error) {
       console.log(error);
-      toast.error("Order server error!");
+      /***jaybee***/
+      toast.error(errorMessage(error, "Order server error!"));
+    }
+  };
+
+  /***jaybee***/
+  // cart checkout -> one order with all cart items
+  const checkoutCart = async (formData) => {
+    try {
+      const res = await api.post("/customer/checkout", formData);
+      toast.success("Order placed successfully!");
+      setStore((prev) => ({ ...prev, cart: [] }));
+      navigate(`/payment/${res.data.payload._id}`);
+    } catch (error) {
+      toast.error(errorMessage(error, "Order server error!"));
+    }
+  };
+
+  const getOrderById = useCallback(async (orderId) => {
+    try {
+      const res = await api.get(`/customer/fetch/order?orderId=${orderId}`);
+      return res.data.payload;
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return null;
+    }
+  }, []);
+
+  const fetchMyOrders = useCallback(async () => {
+    try {
+      const res = await api.get("/customer/my/orders");
+      return res.data.payload;
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return [];
+    }
+  }, []);
+
+  //admin
+  const fetchAllOrders = useCallback(async () => {
+    try {
+      const res = await api.get("/customer/fetchAll/orders");
+      return res.data.payload;
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return [];
+    }
+  }, []);
+
+  const updateOrderStatus = async (orderId, orderStatus) => {
+    try {
+      const res = await api.put(`/admin/order/status?orderId=${orderId}`, {
+        orderStatus,
+      });
+      toast.success(res.data.message);
+      return res.data.payload;
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return null;
+    }
+  };
+
+  //cart
+  const addToCart = async (itemId, quantity = 1) => {
+    if (!store.user._id) {
+      toast.info("Please login to add items to your cart");
+      navigate("/user/login");
+      return false;
+    }
+    try {
+      await api.post("/add-to-cart", { itemId, quantity });
+      toast.success("Added to cart");
+      fetchCart();
+      return true;
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return false;
+    }
+  };
+
+  const updateCartItem = async (itemId, quantity) => {
+    try {
+      await api.put("/cart/update", { itemId, quantity });
+      fetchCart();
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
+  };
+
+  const removeFromCart = async (itemId) => {
+    try {
+      await api.delete(`/cart/remove/${itemId}`);
+      fetchCart();
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
+  };
+
+  //contact form
+  const sendContact = async (formData) => {
+    try {
+      const res = await api.post("/contact", formData);
+      toast.success(res.data.message);
+      return true;
+    } catch (error) {
+      toast.error(errorMessage(error));
+      return false;
     }
   };
 
@@ -286,17 +461,21 @@ const Store = () => {
   const cancelOrder = async (orderId) => {
     try {
       const res = await api.put(`/customer/cancel/order?orderId=${orderId}`);
-      console.log(res);
 
       if (res.status === 200) {
         toast.success(res.data.message || "Order Cancelled ");
+        /***jaybee***/
+        return true;
       } else {
         toast.error("Order cancellation failed");
       }
     } catch (error) {
       console.log(error);
-      toast.error("Order cancellation server erro");
+      /***jaybee***/
+      toast.error(errorMessage(error, "Order cancellation server erro"));
     }
+    /***jaybee***/
+    return false;
   };
   return (
     <ContextJ.Provider
@@ -315,7 +494,20 @@ const Store = () => {
         getItemById,
         createOrder,
         cancelOrder,
-        fetchItem
+        fetchItem,
+        /***jaybee***/
+        handleLogout,
+        changePassword,
+        fetchCart,
+        addToCart,
+        updateCartItem,
+        removeFromCart,
+        checkoutCart,
+        getOrderById,
+        fetchMyOrders,
+        fetchAllOrders,
+        updateOrderStatus,
+        sendContact,
       }}
     >
       <App />
