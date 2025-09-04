@@ -11,12 +11,17 @@ import { RiLogoutBoxLine } from "react-icons/ri";
 import { ContextJ } from "../../context/Store";
 import { LuUserRound } from "react-icons/lu";
 import { IoIosInformationCircleOutline } from "react-icons/io";
+/***jaybee***/
+import { FiShoppingBag, FiPackage, FiShoppingCart } from "react-icons/fi";
 // import { DeleteUser } from "./DeleteUser";
 
 const Navbar = () => {
   // const username = props.user;
   // const {username, loading} = useContext(ContextJ)
-  const { username, user } = useContext(ContextJ);
+  /***jaybee***/
+  const { username, user, cart, handleLogout } = useContext(ContextJ);
+  const isAdmin = user && user.role === "admin";
+  const cartCount = cart ? cart.reduce((sum, c) => sum + c.quantity, 0) : 0;
 
   const [showSideNav, setShowSideNav] = useState(false);
 
@@ -25,7 +30,6 @@ const Navbar = () => {
   }
 
   const navigate = useNavigate();
-  const userId = localStorage.getItem("userId");
 
   return (
     <div className="navbar">
@@ -64,21 +68,58 @@ const Navbar = () => {
                 <LuUserRound /> Admin Profile
               </Link>
             </li>}
+            {/***jaybee***/}
+            {isAdmin && (
+              <li>
+                <Link to="/admin/orders">
+                  <FiPackage /> Orders
+                </Link>
+              </li>
+            )}
             <li>
               <Link to="/">
                 <FaHome /> Home
               </Link>
             </li>
+            {/***jaybee***/}
             <li>
-              <Link to="/user/login">
-                <TbLogin2 /> Login
+              <Link to="/usershop">
+                <FiShoppingBag /> Shop
               </Link>
             </li>
-            <li>
-              <Link to="/user/register">
-                <MdCreate /> Register
-              </Link>
-            </li>
+            {!username && (
+              <>
+                <li>
+                  <Link to="/user/login">
+                    <TbLogin2 /> Login
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/user/register">
+                    <MdCreate /> Register
+                  </Link>
+                </li>
+              </>
+            )}
+            {username && !isAdmin && (
+              <>
+                <li>
+                  <Link to="/user/secureprofile">
+                    <LuUserRound /> My Account
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/my/orders">
+                    <FiPackage /> My Orders
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/cart">
+                    <FiShoppingCart /> Cart {cartCount > 0 && `(${cartCount})`}
+                  </Link>
+                </li>
+              </>
+            )}
             <li>
               <Link to="/about">
                 <IoIosInformationCircleOutline /> About
@@ -89,18 +130,22 @@ const Navbar = () => {
                 <MdOutlineLocalPhone /> Contact
               </Link>
             </li>
-            <li
-              onClick={() => {
-                navigate(`user/delete/${userId}`);
-              }}
-            >
-              <Link>
-                <MdDelete /> Delete Account
-              </Link>
-            </li>
+            {/***jaybee***/}
+            {username && (
+              <li
+                onClick={() => {
+                  navigate(`/user/delete/${user._id}`);
+                }}
+              >
+                <Link>
+                  <MdDelete /> Delete Account
+                </Link>
+              </li>
+            )}
             <li>
               {username ? (
-                <Link to="">
+                /***jaybee***/
+                <Link to="/" onClick={handleLogout}>
                   <RiLogoutBoxLine /> Logout
                 </Link>
               ) : (
@@ -118,7 +163,22 @@ const Navbar = () => {
 
       <div className="login-container">
         {username ? (
-          `Welcome ${username}`
+          /***jaybee***/
+          <>
+            {!isAdmin && (
+              <Link to="/cart" className="cart-link" aria-label="Cart">
+                <FiShoppingCart />
+                {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+              </Link>
+            )}
+            <Link
+              to={isAdmin ? "/admin/profile" : "/user/secureprofile"}
+              className="welcome-link"
+            >
+              <LuUserRound className="welcome-icon" />
+              <span className="welcome-text">{`Welcome ${username}`}</span>
+            </Link>
+          </>
         ) : (
           <button className="login-button">
             <Link to="/user/login">Login</Link>
@@ -137,16 +197,47 @@ const Navbar = () => {
                 <LuUserRound /> Admin Profile
               </Link>
             </li>}
-            <li>
-              <Link to="/user/login">
-                <TbLogin2 /> Login
-              </Link>
-            </li>
-            <li>
-              <Link to="/user/register">
-                <MdCreate /> Register
-              </Link>
-            </li>
+            {/***jaybee***/}
+            {isAdmin && (
+              <li>
+                <Link to="/admin/orders">
+                  <FiPackage /> Orders
+                </Link>
+              </li>
+            )}
+            {!username && (
+              <>
+                <li>
+                  <Link to="/user/login">
+                    <TbLogin2 /> Login
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/user/register">
+                    <MdCreate /> Register
+                  </Link>
+                </li>
+              </>
+            )}
+            {username && !isAdmin && (
+              <>
+                <li>
+                  <Link to="/user/secureprofile">
+                    <LuUserRound /> My Account
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/my/orders">
+                    <FiPackage /> My Orders
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/cart">
+                    <FiShoppingCart /> Cart {cartCount > 0 && `(${cartCount})`}
+                  </Link>
+                </li>
+              </>
+            )}
             <li>
               <Link to="/about">
                 <FaInfo /> About
@@ -159,18 +250,22 @@ const Navbar = () => {
             </li>
             {/* another way of giving userid in param and etc as we used to do
             mainly in the dedicaed page, we can do those things here as well : */}
-            <li
-              onClick={() => {
-                navigate(`user/delete/${userId}`);
-              }}
-            >
-              <Link>
-                <MdDelete /> Delete Account
-              </Link>
-            </li>
+            {/***jaybee***/}
+            {username && (
+              <li
+                onClick={() => {
+                  navigate(`/user/delete/${user._id}`);
+                }}
+              >
+                <Link>
+                  <MdDelete /> Delete Account
+                </Link>
+              </li>
+            )}
             <li>
               {username ? (
-                <Link to="/contact">
+                /***jaybee***/
+                <Link to="/" onClick={handleLogout}>
                   <RiLogoutBoxLine /> Logout
                 </Link>
               ) : (
