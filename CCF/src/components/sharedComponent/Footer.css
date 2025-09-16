@@ -68,3 +68,73 @@
   width: 81%;
   color: #898e88;
 }
+
+/***jaybee***/
+@media (min-width: 769px) and (max-width: 1100px) {
+  .gridCol1 {
+    margin-left: 2rem;
+  }
+  .gridCol2,
+  .gridCol3 {
+    margin-left: 1rem;
+  }
+  .gridCol4 {
+    margin-left: 0;
+  }
+}
+
+/***jaybee***/
+@media (max-width: 768px) {
+  .footer {
+    height: auto;
+    padding-bottom: 1rem;
+  }
+  .footerHeading {
+    margin-top: 3rem;
+    margin-left: 5%;
+  }
+  /* landingPage.css makes every h1 2.5rem on mobile, keeping footer heading same as desktop */
+  .footerHeading h1 {
+    font-size: 1.38rem;
+  }
+  .footerGrid {
+    grid-template-columns: repeat(2, 1fr);
+    width: 90%;
+    margin: 1rem auto 0;
+  }
+  .gridPara {
+    grid-column: 1 / -1;
+  }
+  .gridCol1,
+  .gridCol2,
+  .gridCol3,
+  .gridCol4 {
+    margin-left: 0;
+  }
+  /* hr has inline style in Footer.jsx so important is needed here */
+  .footer > hr {
+    margin-left: 5% !important;
+    width: 90% !important;
+  }
+  .footerOutro {
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-left: 5%;
+    width: 90%;
+  }
+}
+
+/***jaybee***/
+/* footer links look same as the old text */
+.footer a {
+  color: inherit;
+  text-decoration: none;
+}
+.footer li a:hover,
+.outroTerms a:hover {
+  color: #3e5b52;
+}
+.outroTerms {
+  display: flex;
+  gap: 12px;
+}
