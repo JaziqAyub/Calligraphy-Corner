@@ -9,3 +9,77 @@ body {
 .main {
   min-height: 90.6vh;
 }
+
+/***jaybee***/
+/* green banner on top of cart / orders / policy pages (same as shop hero) */
+.page-hero {
+  background-color: #3e5b52;
+  padding: 4rem 6.7rem 3rem;
+  color: white;
+}
+.page-hero > p {
+  font-size: 2.6rem;
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+.page-hero > span {
+  color: rgba(255, 255, 255, 0.7);
+}
+.page-empty {
+  text-align: center;
+  padding: 5rem 1rem;
+  color: #898e88;
+}
+.page-empty a,
+.page-btn {
+  display: inline-block;
+  margin-top: 1rem;
+  background: #161717;
+  color: white;
+  text-decoration: none;
+  border: none;
+  border-radius: 30px;
+  padding: 10px 26px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  font-family: "Inter", serif;
+}
+.page-empty a:hover,
+.page-btn:hover {
+  background: #3e5b52;
+}
+/* order status chip */
+.status-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #eef2f0;
+  color: #3e5b52;
+}
+.status-chip.pending {
+  background: #fff3cd;
+  color: #7a5b00;
+}
+.status-chip.inTransit {
+  background: #e1ecfb;
+  color: #1f4e8c;
+}
+.status-chip.completed {
+  background: #e3f3e6;
+  color: #1e6b33;
+}
+.status-chip.cancelled,
+.status-chip.refunded {
+  background: #f6e3e3;
+  color: #8c2a2a;
+}
+@media (max-width: 768px) {
+  .page-hero {
+    padding: 2.5rem 1.5rem 2rem;
+  }
+  .page-hero > p {
+    font-size: 2rem;
+  }
+}
