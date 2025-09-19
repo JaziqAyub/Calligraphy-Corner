@@ -4,6 +4,8 @@ import "./Register.css";
 import { ToastContainer } from "react-toastify";
 import { ContextJ } from "../../context/Store";
 // import { useNavigate } from "react-router-dom";
+/***jaybee***/
+import { Link } from "react-router-dom";
 
 const Register = () => {
   const [username, setUsername] = useState("");
@@ -50,10 +52,18 @@ const Register = () => {
       <ToastContainer position="top-center" />
       <div className="register">
         <form>
+          {/***jaybee***/}
+          <div className="auth-heading">
+            <h2>Create account</h2>
+            <p>Order calligraphy and track your orders</p>
+          </div>
           <input
             placeholder="Enter Username"
             type="text"
             value={username}
+            /***jaybee***/
+            required
+            autoComplete="name"
             onChange={(e) => {
               setUsername(e.target.value);
             }}
@@ -62,6 +72,9 @@ const Register = () => {
             placeholder="Enter Email"
             type="email"
             value={email}
+            /***jaybee***/
+            required
+            autoComplete="email"
             onChange={(e) => {
               setEmail(e.target.value);
             }}
@@ -70,12 +83,22 @@ const Register = () => {
             placeholder="Enter Password"
             type="password"
             value={password}
+            /***jaybee***/
+            required
+            minLength={6}
+            autoComplete="new-password"
             onChange={(e) => {
               setPassword(e.target.value);
             }}
           />
+          {/***jaybee***/}
+          <small className="auth-hint">At least 6 characters</small>
 
-          <button onClick={(e)=>{handleRegister(e,formData)}}>Submit</button>
+          {/***jaybee***/}
+          <button onClick={(e)=>{handleRegister(e,formData)}}>Create Account</button>
+          <div className="auth-switch">
+            Already have an account? <Link to="/user/login">Login</Link>
+          </div>
         </form>
       </div>
     </>
