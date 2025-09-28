@@ -1,7 +1,8 @@
 import React, { useContext, useState } from "react";
 import "./ResetPass.css";
 // import axios from "axios";
-import { useParams } from "react-router-dom";
+/***jaybee***/
+import { useParams, useSearchParams } from "react-router-dom";
 import {  ToastContainer } from "react-toastify";
 import { ContextJ } from "../../context/Store";
 
@@ -14,6 +15,9 @@ const ResetPass = () => {
 
   const {handleChangePass} = useContext(ContextJ)
   const { userId } = useParams(); //bringing email wali id here thru use params
+  /***jaybee***/
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token"); // from the mail link, backend checks it
   // const url = `http://localhost:4011/user/password/reset/${userId}`;
 
   // const handleChangePass = async (e) => {
@@ -39,6 +43,11 @@ const ResetPass = () => {
     <div className="resetpass">
       <ToastContainer position="top-center" />
       <form>
+        {/***jaybee***/}
+        <div className="auth-heading">
+          <h2>Set a new password</h2>
+          <p>At least 6 characters</p>
+        </div>
         <input
           type="password"
           placeholder="Enter your new password"
@@ -74,7 +83,8 @@ const ResetPass = () => {
         /> */}
       </form>
 
-      <button onClick={(e)=>{handleChangePass(e, userId, formData)}}>Change Paassword</button>
+      {/***jaybee***/}
+      <button onClick={(e)=>{handleChangePass(e, userId, formData, token)}}>Change Password</button>
     </div>
   );
 };
