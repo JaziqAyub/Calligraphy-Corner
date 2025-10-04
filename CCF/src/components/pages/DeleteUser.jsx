@@ -3,6 +3,9 @@ import React, { useContext, useState } from 'react'
 import { useParams } from 'react-router-dom';
 import {  ToastContainer } from 'react-toastify';
 import { ContextJ } from '../../context/Store';
+/***jaybee***/
+import { IsAuthorised } from '../../utils/IsAuthorised';
+import { Link } from 'react-router-dom';
 
 export const DeleteUser = () => {
     const [password, setPassword] = useState("");
@@ -15,6 +18,8 @@ export const DeleteUser = () => {
     // };
   
     const {handleDeleteUser} = useContext(ContextJ)
+    /***jaybee***/
+    const canSee = IsAuthorised(); // only logged in user can delete own account
     // const handleDeleteUser = async (e) => {
     //   e.preventDefault();
     //   try {
@@ -32,11 +37,19 @@ export const DeleteUser = () => {
     //   }
     // };
  
+    /***jaybee***/
+    if (!canSee) return null;
+
     return (
         <div className="forgotpasscontainer">
           <ToastContainer position="top-center"/>
-    
+
           <form>
+            {/***jaybee***/}
+            <div className="auth-heading">
+              <h2>Delete account</h2>
+              <p>This removes your account for good. Your past orders stay with us for records. Enter your password to confirm.</p>
+            </div>
             <div className="input-container">
               <input
                 type="password"
@@ -50,6 +63,10 @@ export const DeleteUser = () => {
     
             <div className="forgotbtn">
               <button onClick={(e)=>{handleDeleteUser(e, password, userId)}}>Delete Your Account</button>
+            </div>
+            {/***jaybee***/}
+            <div className="auth-switch">
+              <Link to="/user/secureprofile">Cancel</Link>
             </div>
           </form>
         </div>
