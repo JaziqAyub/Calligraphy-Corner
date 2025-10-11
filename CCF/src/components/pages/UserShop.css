@@ -174,3 +174,231 @@ body {
   }
   
   
+/***jaybee***/
+.useritem-image {
+  object-fit: cover;
+}
+.useritem-image-wrapper {
+  position: relative;
+}
+.useritem-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: #ffbf00;
+  color: #1c1c1c;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.useritem-title-link {
+  text-decoration: none;
+}
+.useritem-title-link:hover .useritem-title {
+  color: #3e5b52;
+}
+.useritem-old-cost {
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: #898e88;
+  text-decoration: line-through;
+  margin-left: 10px;
+}
+.useritem-buttons {
+  display: flex;
+  gap: 10px;
+  padding: 0 15px 15px;
+  > button {
+    flex: 1;
+    width: auto;
+    margin: 0;
+  }
+}
+.useradd-cart-btn {
+  padding: 10px 15px;
+  background: transparent;
+  color: #161717;
+  border: 1px solid #161717;
+  border-radius: 5px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+}
+.useradd-cart-btn:hover {
+  background: #161717;
+  color: white;
+}
+.useritems-empty {
+  color: #898e88;
+  font-size: 1.1rem;
+  padding: 3rem 0;
+}
+
+/* hero grows with its content (37vh cut the filters off on short screens) */
+.heroShop {
+  height: auto;
+}
+.heroShop > p {
+  margin-top: 0;
+  margin-bottom: 1.8rem;
+}
+
+/* filter bar - chips for category, pill select for sort */
+.shop-filters {
+  max-width: none;
+  margin: 0 6.7rem;
+  padding: 0 0 2.8rem;
+  justify-content: space-between;
+  gap: 1.2rem 2rem;
+  border-radius: 0;
+}
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.chip {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 30px;
+  padding: 9px 20px;
+  font-size: 0.95rem;
+  font-family: "Inter", serif;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.chip:hover {
+  border-color: white;
+  color: white;
+}
+.chip.active {
+  background: #ffbf00;
+  border-color: #ffbf00;
+  color: #1c1c1c;
+  font-weight: 600;
+}
+.filter-sort {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.filter-sort label {
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 500;
+  font-size: 0.9rem;
+  margin: 0;
+  white-space: nowrap;
+}
+.filter-sort select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 190px;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 30px;
+  padding: 9px 42px 9px 20px;
+  font-size: 0.95rem;
+  font-family: "Inter", serif;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+  background-size: 12px;
+}
+.filter-sort select:hover,
+.filter-sort select:focus {
+  border-color: white;
+  outline: none;
+}
+.filter-sort select option {
+  color: #1c1c1c;
+  background: white;
+}
+.chip:focus-visible,
+.filter-sort select:focus-visible {
+  outline: 2px solid #ffbf00;
+  outline-offset: 2px;
+}
+.shop-count {
+  text-align: center;
+  color: #898e88;
+  font-size: 0.95rem;
+  margin: 2.5rem 0 0;
+}
+.shop-count + .useritems {
+  margin-top: 1.5rem;
+}
+
+/***jaybee***/
+@media (max-width: 1100px) {
+  .useritems {
+    gap: 40px;
+  }
+}
+@media (max-width: 768px) {
+  .heroShop {
+    height: auto;
+    padding-bottom: 1.5rem;
+    p {
+      margin: 0;
+      padding: 3rem 1.5rem 0;
+      font-size: 2rem;
+    }
+  }
+  .filter-container {
+    margin: 1.5rem auto 0;
+    gap: 1rem;
+  }
+  .useritems {
+    margin-top: 2rem;
+    margin-bottom: 3rem;
+    gap: 30px;
+  }
+  .useritem-image {
+    height: 340px;
+  }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .heroShop > p,
+  .shop-filters {
+    margin-left: 3rem;
+    margin-right: 3rem;
+  }
+}
+@media (max-width: 768px) {
+  .heroShop {
+    padding-bottom: 0;
+  }
+  .heroShop > p {
+    margin-bottom: 1.2rem;
+  }
+  .shop-filters {
+    margin: 0;
+    padding: 0 1.5rem 1.6rem;
+    flex-direction: column;
+    flex-wrap: nowrap; /* wrap made the chip row as wide as all chips */
+    align-items: stretch;
+  }
+  /* chips in one row you can swipe */
+  .filter-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -1.5rem;
+    padding: 0 1.5rem 2px;
+    scrollbar-width: none;
+  }
+  .filter-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-sort select {
+    flex: 1;
+    min-width: 0;
+  }
+  .shop-count {
+    margin-top: 1.5rem;
+  }
+}
