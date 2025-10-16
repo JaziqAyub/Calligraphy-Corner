@@ -82,3 +82,116 @@
   background-color:  #3e5b52;
   transform: scale(1.05);
 }
+
+/***jaybee***/
+.item-detail-container {
+  margin-bottom: 5rem;
+  gap: 0;
+  align-items: flex-start;
+  img {
+    max-width: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+}
+.item-detail-info {
+  border-radius: 10px;
+  flex: 1;
+}
+.item-detail-old {
+  margin-left: 10px;
+  color: #898e88;
+  text-decoration: line-through;
+  font-size: 0.95rem;
+}
+.item-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 15px;
+  .userdescbuy-now-btn {
+    margin-top: 0;
+  }
+}
+.qty-picker {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 50px;
+  overflow: hidden;
+  button {
+    background: transparent;
+    border: none;
+    width: 36px;
+    height: 38px;
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #f0f0f0;
+  }
+  span {
+    min-width: 24px;
+    text-align: center;
+    font-weight: 600;
+  }
+}
+.userdescadd-cart-btn {
+  padding: 10px 20px;
+  background: transparent;
+  color: #1f201f;
+  border: 1px solid #1f201f;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s;
+}
+.userdescadd-cart-btn:hover {
+  background: #1f201f;
+  color: white;
+}
+.item-detail-msg {
+  text-align: center;
+  padding: 6rem 1rem;
+  color: #666;
+  a {
+    color: #3e5b52;
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 1100px) {
+  .item-detail-container {
+    margin-left: 3rem;
+    margin-right: 3rem;
+    img {
+      width: 45%;
+    }
+  }
+  .item-detail-info {
+    margin-left: 3rem;
+  }
+}
+@media (max-width: 768px) {
+  .item-detail-container {
+    flex-direction: column;
+    margin: 2rem 1.2rem 4rem;
+    img {
+      width: 100%;
+    }
+  }
+  .item-detail-info {
+    margin-left: 0;
+    margin-top: 1.5rem;
+    max-width: none;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .item-detail-info p:nth-of-type(4) {
+    width: auto;
+    display: inline-block;
+    padding: 5px 12px;
+  }
+}
