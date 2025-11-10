@@ -74,3 +74,81 @@
     color: white;
   }
   
+/***jaybee***/
+/* order confirmation */
+.payment-container {
+  height: auto;
+  min-height: 80vh;
+  padding: 3rem 1rem;
+  box-sizing: border-box;
+}
+.payment-box {
+  width: 100%;
+  max-width: 460px;
+  padding: 2rem;
+  box-sizing: border-box;
+}
+.payment-tick {
+  font-size: 3rem;
+  color: #3e5b52;
+}
+.payment-title {
+  margin: 10px 0 4px;
+  color: #292929;
+}
+.payment-sub {
+  color: #898e88;
+  margin: 0 0 1.5rem;
+  font-size: 0.9rem;
+}
+.payment-items {
+  text-align: left;
+  border-top: 1px solid #eee;
+}
+.payment-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+  color: #444;
+  font-size: 0.95rem;
+}
+.payment-total {
+  font-weight: 700;
+  color: #292929;
+  border-bottom: none;
+}
+.payment-cod {
+  background: #fff8e1;
+  border: 1px solid #ffe08a;
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #5c4a00;
+  font-size: 0.9rem;
+  margin: 10px 0 16px;
+}
+.payment-address {
+  text-align: left;
+  font-size: 0.9rem;
+  color: #555;
+  p {
+    margin: 4px 0;
+  }
+}
+.pay-now {
+  background: #161717;
+}
+.pay-now:hover {
+  background: #3e5b52;
+}
+.continue-shop {
+  background: transparent;
+  border: 1px solid #161717 !important;
+  color: #161717;
+}
+.cancel-order {
+  background: transparent;
+  color: #b23b3b;
+  border: 1px solid #e3b4b4 !important;
+}
