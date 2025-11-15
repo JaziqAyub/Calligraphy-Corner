@@ -1,0 +1,167 @@
+/***jaybee***/
+/* my orders + admin orders */
+.orders-content {
+  max-width: 900px;
+  margin: 3rem auto 5rem;
+  padding: 0 1.5rem;
+}
+
+.order-card {
+  background: white;
+  border-radius: 12px;
+  padding: 1.3rem 1.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  margin-bottom: 18px;
+}
+
+.order-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eee;
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  strong {
+    color: #292929;
+  }
+  span {
+    color: #898e88;
+    font-size: 0.85rem;
+  }
+}
+
+.order-card-customer {
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 0.9rem;
+  color: #555;
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: center;
+  }
+  strong {
+    color: #292929;
+  }
+  a {
+    color: #3e5b52;
+    font-weight: 600;
+  }
+  p {
+    margin: 6px 0 0;
+  }
+}
+
+.order-card-items {
+  padding: 8px 0;
+}
+.order-card-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  color: #444;
+  font-size: 0.95rem;
+  img {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  span:first-of-type {
+    flex: 1;
+  }
+}
+
+.order-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+  color: #555;
+  font-size: 0.95rem;
+  strong {
+    color: #292929;
+  }
+}
+.order-card-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  a {
+    color: #3e5b52;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  button {
+    background: none;
+    border: 1px solid #e3b4b4;
+    color: #b23b3b;
+    border-radius: 20px;
+    padding: 5px 14px;
+    cursor: pointer;
+  }
+}
+
+.orders-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+  button {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 6px 16px;
+    cursor: pointer;
+    color: #444;
+    font-size: 0.9rem;
+  }
+  button.active {
+    background: #3e5b52;
+    border-color: #3e5b52;
+    color: white;
+  }
+}
+
+.status-select {
+  appearance: auto;
+  min-width: 140px;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 20px;
+  border: 1px solid #ccc;
+  font-weight: 600;
+  background: #eef2f0;
+}
+.status-select.pending {
+  background: #fff3cd;
+}
+.status-select.inTransit {
+  background: #e1ecfb;
+}
+.status-select.completed {
+  background: #e3f3e6;
+}
+.status-select.cancelled,
+.status-select.refunded {
+  background: #f6e3e3;
+}
+
+@media (max-width: 480px) {
+  .order-card {
+    padding: 1rem;
+  }
+  .order-card-head {
+    flex-wrap: wrap;
+  }
+}
