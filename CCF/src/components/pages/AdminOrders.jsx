@@ -1,0 +1,126 @@
+/***jaybee***/
+import React, { useContext, useEffect, useState } from "react";
+import { ContextJ } from "../../context/Store";
+import { IsAuthorised } from "../../utils/IsAuthorised";
+import { orderDate, orderItems, orderNo, statusLabel } from "../../utils/order";
+import "./Orders.css";
+
+// admin - all orders, change status as they move (placed -> shipped -> delivered)
+const AdminOrders = () => {
+  const canSee = IsAuthorised(true);
+  const { fetchAllOrders, updateOrderStatus } = useContext(ContextJ);
+  const [orders, setOrders] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+  const [filter, setFilter] = useState("all");
+
+  useEffect(() => {
+    if (!canSee) return;
+    fetchAllOrders().then((data) => {
+      setOrders(data);
+      setLoaded(true);
+    });
+  }, [canSee, fetchAllOrders]);
+
+  const handleStatus = async (orderId, status) => {
+    const updated = await updateOrderStatus(orderId, status);
+    if (updated) {
+      setOrders((prev) =>
+        prev.map((o) => (o._id === orderId ? { ...o, orderStatus: status } : o))
+      );
+    }
+  };
+
+  if (!canSee) return null;
+
+  const shown = filter === "all" ? orders : orders.filter((o) => o.orderStatus === filter);
+  const pendingCount = orders.filter((o) => o.orderStatus === "pending").length;
+
+  return (
+    <div className="orders-page">
+      <div className="page-hero">
+        <p>Orders</p>
+        <span>
+          {orders.length} total, {pendingCount} waiting to be shipped
+        </span>
+      </div>
+
+      <div className="orders-content">
+        <div className="orders-filter">
+          {["all", "pending", "inTransit", "completed", "cancelled"].map((s) => (
+            <button
+              key={s}
+              className={filter === s ? "active" : ""}
+              onClick={() => setFilter(s)}
+            >
+              {s === "all" ? "All" : statusLabel[s]}
+            </button>
+          ))}
+        </div>
+
+        {!loaded ? (
+          <p className="page-empty">Loading orders...</p>
+        ) : shown.length === 0 ? (
+          <p className="page-empty">No orders here.</p>
+        ) : (
+          shown.map((order) => (
+            <div className="order-card" key={order._id}>
+              <div className="order-card-head">
+                <div>
+                  <strong>Order {orderNo(order._id)}</strong>
+                  <span>{orderDate(order.createdOn)}</span>
+                </div>
+                <select
+                  className={`status-select ${order.orderStatus}`}
+                  value={order.orderStatus}
+                  onChange={(e) => handleStatus(order._id, e.target.value)}
+                >
+                  {Object.keys(statusLabel).map((s) => (
+                    <option key={s} value={s}>
+                      {statusLabel[s]}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="order-card-customer">
+                <div>
+                  <strong>
+                    {order.customer ? order.customer.username : "Deleted user"}
+                  </strong>
+                  {order.customer && <span>{order.customer.email}</span>}
+                  {order.phone && (
+                    <a href={`tel:${order.phone}`}>{order.phone}</a>
+                  )}
+                </div>
+                <p>
+                  {order.shippingAddress}, {order.landmark}, {order.city} -{" "}
+                  {order.postalCode}
+                </p>
+              </div>
+
+              <div className="order-card-items">
+                {orderItems(order).map((i) => (
+                  <div className="order-card-item" key={i.item}>
+                    {i.picUrl && <img src={i.picUrl} alt={i.itemTitle} />}
+                    <span>
+                      {i.itemTitle} x {i.quantity}
+                    </span>
+                    <span>₹ {i.price * i.quantity}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="order-card-foot">
+                <span>
+                  Collect <strong>₹ {order.orderCost}</strong> (Cash on Delivery)
+                </span>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AdminOrders;
