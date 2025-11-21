@@ -5,10 +5,16 @@ import EditForm from "../atoms/EditForm";
 import { MdDelete, MdEdit } from "react-icons/md";
 // import { useNavigate } from "react-router-dom";
 // import Order from "./Order";
+/***jaybee***/
+import { IsAuthorised } from "../../utils/IsAuthorised";
+import { itemPic } from "../../utils/price";
+import { Link } from "react-router-dom";
 
 const Shop = () => {
   const { user, deleteItemById } = useContext(ContextJ);
   const [editForm, setEditForm] = useState(false);
+  /***jaybee***/
+  const canSee = IsAuthorised(true);
   // const [showOrder, setShowOrder] = useState(false);
 
   // const formData = {
@@ -19,6 +25,8 @@ const Shop = () => {
   //   postalCode: "190018",
   // };
   // const navigate = useNavigate()
+  /***jaybee***/
+  if (!canSee) return null;
   return (
     <>
       <h1
@@ -36,6 +44,12 @@ const Shop = () => {
         <EditForm setEditForm={setEditForm} />
       ) : (
         <div className="items">
+          {/***jaybee***/}
+          {user.items && user.items.length === 0 && (
+            <p className="admin-empty">
+              No items yet. <Link to="/admin/profile">Add your first item</Link>
+            </p>
+          )}
           {user.items &&
             user.items.map((element, index) => (
               <div className="item" key={element.id || index}>
@@ -52,15 +66,19 @@ const Shop = () => {
                     <MdDelete
                       style={{ color: "maroon", cursor: "pointer" }}
                       onClick={() => {
-                        alert("Do you want to delete this item?");
-                        deleteItemById(element._id);
+                        /***jaybee***/
+                        // alert() deleted it anyway, confirm() lets admin say no
+                        if (window.confirm("Do you want to delete this item?")) {
+                          deleteItemById(element._id);
+                        }
                       }}
                     />
                   </div>
                 </div>
                 <div className="item-image-wrapper">
                   <img
-                    src={element.picUrls}
+                    /***jaybee***/
+                    src={itemPic(element)}
                     alt={element.itemTitle}
                     className="item-image"
                   />
