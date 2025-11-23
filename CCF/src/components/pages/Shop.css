@@ -213,3 +213,14 @@
     }
   }
   
+/***jaybee***/
+.admin-empty {
+  color: #898e88;
+  a {
+    color: #3e5b52;
+    font-weight: 600;
+  }
+}
+.item-image {
+  object-fit: cover;
+}
