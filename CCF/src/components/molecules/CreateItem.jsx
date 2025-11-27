@@ -4,6 +4,8 @@ import { ContextJ } from "../../context/Store";
 import { useNavigate } from "react-router-dom";
 import { AiOutlineRollback } from "react-icons/ai";
 import UploadItemPic from "./UploadItemPic";
+/***jaybee***/
+import { categories } from "../../utils/price";
 
 const CreateItem = ({ setShowForm }) => {
   const { createItems } = useContext(ContextJ);
@@ -66,12 +68,20 @@ const CreateItem = ({ setShowForm }) => {
                 name="discount"
                 onChange={handleChange}
               />
-              <input
-                type="text"
-                placeholder="Category"
+              {/***jaybee***/}
+              {/* select so it always matches the shop filter */}
+              <select
                 name="category"
+                value={formData.category}
                 onChange={handleChange}
-              />
+              >
+                <option value="">Select Category</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </form>
           )}
 
@@ -80,9 +90,11 @@ const CreateItem = ({ setShowForm }) => {
           ) : (
             <button
               onClick={async () => {
-                await createItems(formData);
+                /***jaybee***/
+                // go to picture upload only if the item was really created
+                const created = await createItems(formData);
                 // setShowUpload(true);
-                setShowUploadForm(true);
+                if (created) setShowUploadForm(true);
               }}
             >
               Save and Continue
