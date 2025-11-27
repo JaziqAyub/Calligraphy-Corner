@@ -4,6 +4,8 @@ import { ContextJ } from "../../context/Store";
 import CreateItem from "../molecules/CreateItem";
 // import Shop from "./Shop";
 import { useNavigate } from "react-router-dom";
+/***jaybee***/
+import { IsAuthorised } from "../../utils/IsAuthorised";
 
 const UserProfile = () => {
   const { user } = useContext(ContextJ);
@@ -11,6 +13,10 @@ const UserProfile = () => {
   const [showForm, setShowForm] = useState(false);
   const navigate = useNavigate();
   // const [showUploadForm, setShowUploadForm] = useState(false);
+  /***jaybee***/
+  // only admin can open this page
+  const canSee = IsAuthorised(true);
+  if (!canSee) return null;
   return (
     <>
       <div className="main-container">
@@ -39,6 +45,8 @@ const UserProfile = () => {
               Add Item
             </button>
             <button onClick={() => navigate("/adminshop")}>Admin Shop</button>
+            {/***jaybee***/}
+            <button onClick={() => navigate("/admin/orders")}>Orders</button>
           </div>
         )}
       </div>
