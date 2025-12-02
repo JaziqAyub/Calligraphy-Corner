@@ -2,17 +2,39 @@ import React, { useContext, useEffect, useState } from "react";
 import "./EditForm.scss";
 import { ContextJ } from "../../context/Store";
 import { ImForward } from "react-icons/im";
-import { toast } from "react-toastify";
+/***jaybee***/
+// import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+/***jaybee***/
+import { categories } from "../../utils/price";
 
 const EditForm = ({ setEditForm }) => {
-  const { editItemById, getItemById, item } = useContext(ContextJ);
-  const [formData, setFormData] = useState(item);
+  /***jaybee***/
+  const { editItemById, getItemById } = useContext(ContextJ);
+  // useState(item) only ran once (with the whole item list), so form was empty - fill it after fetch
+  const [formData, setFormData] = useState({
+    itemTitle: "",
+    description: "",
+    itemCost: "",
+    discount: "",
+    category: "",
+  });
   const itemId = sessionStorage.getItem("itemId")
 
   const navigate = useNavigate();
   useEffect(() => {
-    getItemById(itemId);
+    /***jaybee***/
+    getItemById(itemId).then((data) => {
+      if (data) {
+        setFormData({
+          itemTitle: data.itemTitle || "",
+          description: data.description || "",
+          itemCost: data.itemCost || "",
+          discount: data.discount || 0,
+          category: data.category || "",
+        });
+      }
+    });
   }, [getItemById, itemId]);
 
   const handleChange = (e) => {
@@ -54,13 +76,19 @@ const EditForm = ({ setEditForm }) => {
             value={formData.discount}
             onChange={handleChange}
           />
-          <input
-            type="text"
-            placeholder="Category"
+          {/***jaybee***/}
+          <select
             name="category"
             value={formData.category}
             onChange={handleChange}
-          />
+          >
+            <option value="">Select Category</option>
+            {categories.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
         </form>
         <button
           onClick={async () => {
@@ -68,7 +96,8 @@ const EditForm = ({ setEditForm }) => {
 
             if (item) {
               setEditForm(false);
-              toast.success("Item Updated Succesfully!");
+              /***jaybee***/
+              // toast.success("Item Updated Succesfully!"); // Store (editItemById) already shows the message, was coming twice
             }
           }}
         >
