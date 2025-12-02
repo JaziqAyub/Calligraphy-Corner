@@ -9,9 +9,18 @@ const UploadItemPic = () => {
   const itemId = sessionStorage.getItem("itemId");
   const [image, setImage] = useState(null);
   const [loadImage, setLoadImage] = useState(false);
+  /***jaybee***/
+  const [picFile, setPicFile] = useState(null); // the real file, base64 is only for preview
   //   converting into base64
   const handleImage = (e) => {
     const file = e.target.files[0]; // Get the file from the input
+    /***jaybee***/
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Picture should be less than 5MB");
+      return;
+    }
+    setPicFile(file);
     const reader = new FileReader();
     reader.readAsDataURL(file); // Convert file to base64 string
     reader.onload = () => {
@@ -23,7 +32,9 @@ const UploadItemPic = () => {
   };
 
   const formData = new FormData();
-  formData.append("image", image);
+  /***jaybee***/
+  // backend (multer) needs the file itself, not the base64 string
+  formData.append("image", picFile);
   const navigate = useNavigate();
 
   return (
@@ -41,6 +52,8 @@ const UploadItemPic = () => {
       <input
         id="file-upload"
         type="file"
+        /***jaybee***/
+        accept="image/*"
         onChange={handleImage}
         className="file-input"
       />
