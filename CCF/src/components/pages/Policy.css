@@ -1,0 +1,24 @@
+/***jaybee***/
+/* privacy + terms */
+.policy-content {
+  max-width: 800px;
+  margin: 3rem auto 5rem;
+  padding: 0 1.5rem;
+  h3 {
+    color: #292929;
+    font-weight: 600;
+    margin: 2rem 0 0.6rem;
+  }
+  h3:first-child {
+    margin-top: 0;
+  }
+  p {
+    color: #555;
+    line-height: 1.7;
+    margin: 0;
+  }
+  a {
+    color: #3e5b52;
+    font-weight: 600;
+  }
+}
