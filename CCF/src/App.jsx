@@ -3,7 +3,8 @@ import Navbar from "./components/sharedComponent/Navbar";
 import Home from "./components/pages/Home";
 import Footer from "./components/sharedComponent/Footer";
 import "./global.css";
-import { Route, Routes } from "react-router-dom";
+/***jaybee***/
+import { Route, Routes, useLocation } from "react-router-dom";
 import About from "./components/pages/About";
 import Contact from "./components/pages/Contact";
 import Register from "./components/pages/Register";
@@ -22,13 +23,22 @@ import PaymentMethod from "./components/pages/PaymentMethod";
 import UserShop from "./components/pages/UserShop";
 import Description from "./components/pages/Description";
 import LandingPage from "./components/pages/LandingPage";
+/***jaybee***/
+import Cart from "./components/pages/Cart";
+import MyOrders from "./components/pages/MyOrders";
+import AdminOrders from "./components/pages/AdminOrders";
+import Privacy from "./components/pages/Privacy";
+import Terms from "./components/pages/Terms";
 
 const App = () => {
   const message =
     "Welcome to Calligraphy Corner! Dive into our exquisite collection of handcrafted calligraphy, thoughtfully designed to bring joy and inspiration to you.";
   const happy = "Let the beauty of words inspire your space.";
 
-  const { fetchData, loading, fetchItem } = useContext(ContextJ);
+  /***jaybee***/
+  const { fetchData, loading, fetchItem, fetchCart, user } = useContext(ContextJ);
+  const userId = user && user._id;
+  const location = useLocation();
 
   // Fetch initial data as before
   useEffect(() => {
@@ -36,13 +46,25 @@ const App = () => {
     fetchItem();
   }, [loading, fetchData, fetchItem]);
 
+  /***jaybee***/
+  useEffect(() => {
+    if (userId) fetchCart();
+  }, [userId, fetchCart]);
+
+  // new page should open from the top, not where the last page was scrolled
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   // Initially set showLanding to false.
   const [showLanding, setShowLanding] = useState(false);
 
   // On mount, check localStorage to see if landing page was already shown.
   useEffect(() => {
     const landingAlreadyShown = localStorage.getItem("landingShown");
-    if (!landingAlreadyShown) {
+    /***jaybee***/
+    // only on the home page, links like reset password / product pages should open directly
+    if (!landingAlreadyShown && window.location.pathname === "/") {
       setShowLanding(true);
     }
   }, []);
@@ -79,6 +101,12 @@ const App = () => {
               <Route path="/item/description/:id" element={<Description />} />
               <Route path="/order/payment/:id" element={<OrderPayment />} />
               <Route path="/payment/:orderId" element={<PaymentMethod />} />
+              {/***jaybee***/}
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/my/orders" element={<MyOrders />} />
+              <Route path="/admin/orders" element={<AdminOrders />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
             </Routes>
           </div>
           <Footer />
