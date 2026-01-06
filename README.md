@@ -61,6 +61,7 @@ Login again and you'll land on the admin profile (add items, admin shop, orders)
 - root folder `CCB`, start command `npm start`
 - add the values from `.env.example` as environment variables, with `NODE_ENV=production` and `CLIENT_URL=https://your-site.vercel.app`
 - use a MongoDB Atlas url for `MONGO_URI`
+- Render's free plan blocks smtp, so there use `BREVO_API_KEY` (free Brevo account, `MAILER_USER` added as a sender) instead of `MAILER_PASS`
 
 **Frontend** (Vercel)
 
