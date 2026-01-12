@@ -95,6 +95,8 @@ const authLimiter = rateLimit({
 const contactLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 5,
+  // through the vercel /api proxy every visitor comes with vercel's ip, so count per email too
+  keyGenerator: (req) => `${req.ip}-${(req.body && req.body.email) || ""}`,
   message: { message: "Too many messages, please try again after an hour." },
 });
 
