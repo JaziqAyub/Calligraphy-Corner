@@ -4,6 +4,7 @@ import { ContextJ } from "../../context/Store";
 import { IsAuthorised } from "../../utils/IsAuthorised";
 import { orderDate, orderItems, orderNo, statusLabel } from "../../utils/order";
 import "./Orders.css";
+import AdminTop from "../admin/AdminTop";
 
 // admin - all orders, change status as they move (placed -> shipped -> delivered)
 const AdminOrders = () => {
@@ -34,35 +35,49 @@ const AdminOrders = () => {
 
   const shown = filter === "all" ? orders : orders.filter((o) => o.orderStatus === filter);
   const pendingCount = orders.filter((o) => o.orderStatus === "pending").length;
+  const countOf = (s) => (s === "all" ? orders.length : orders.filter((o) => o.orderStatus === s).length);
 
+  // same green band and tabs as the other admin pages
   return (
-    <div className="orders-page">
-      <div className="page-hero">
-        <p>Orders</p>
-        <span>
-          {orders.length} total, {pendingCount} waiting to be shipped
-        </span>
-      </div>
+    <div className="orders-page adm">
+      <AdminTop
+        title="Orders"
+        fact={
+          loaded
+            ? `${orders.length} total, ${pendingCount} waiting to be shipped`
+            : "Loading orders..."
+        }
+      />
 
-      <div className="orders-content">
-        <div className="orders-filter">
-          {["all", "pending", "inTransit", "completed", "cancelled"].map((s) => (
-            <button
-              key={s}
-              className={filter === s ? "active" : ""}
-              onClick={() => setFilter(s)}
-            >
-              {s === "all" ? "All" : statusLabel[s]}
-            </button>
-          ))}
+      <div className="adm-wrap adm-section">
+        <div className="adm-toolbar">
+          <div className="adm-chips" role="group" aria-label="Filter by status">
+            {["all", "pending", "inTransit", "completed", "cancelled"].map((s) => (
+              <button
+                key={s}
+                className={filter === s ? "adm-chip active" : "adm-chip"}
+                aria-pressed={filter === s}
+                onClick={() => setFilter(s)}
+              >
+                {s === "all" ? "All" : statusLabel[s]} <em>{countOf(s)}</em>
+              </button>
+            ))}
+          </div>
         </div>
 
         {!loaded ? (
-          <p className="page-empty">Loading orders...</p>
+          <p className="adm-empty">Loading orders...</p>
         ) : shown.length === 0 ? (
-          <p className="page-empty">No orders here.</p>
+          <div className="adm-card">
+            <p className="adm-empty">
+              {orders.length === 0
+                ? "No orders yet. New orders show up here as soon as a customer checks out."
+                : "No orders with this status."}
+            </p>
+          </div>
         ) : (
-          shown.map((order) => (
+          <div className="adm-orders">
+          {shown.map((order) => (
             <div className="order-card" key={order._id}>
               <div className="order-card-head">
                 <div>
@@ -71,6 +86,7 @@ const AdminOrders = () => {
                 </div>
                 <select
                   className={`status-select ${order.orderStatus}`}
+                  aria-label={`Status of order ${orderNo(order._id)}`}
                   value={order.orderStatus}
                   onChange={(e) => handleStatus(order._id, e.target.value)}
                 >
@@ -116,7 +132,8 @@ const AdminOrders = () => {
                 </span>
               </div>
             </div>
-          ))
+          ))}
+          </div>
         )}
       </div>
     </div>
