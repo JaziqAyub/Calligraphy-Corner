@@ -6,11 +6,13 @@ import { ImForward } from "react-icons/im";
 // import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 /***jaybee***/
-import { categories } from "../../utils/price";
+import { categories, itemPic } from "../../utils/price";
+import { checkItem, focusFirstError } from "../../utils/itemForm";
+import ItemPreview from "../admin/ItemPreview";
 
 const EditForm = ({ setEditForm }) => {
   /***jaybee***/
-  const { editItemById, getItemById } = useContext(ContextJ);
+  const { editItemById, getItemById, loading } = useContext(ContextJ);
   // useState(item) only ran once (with the whole item list), so form was empty - fill it after fetch
   const [formData, setFormData] = useState({
     itemTitle: "",
@@ -19,6 +21,9 @@ const EditForm = ({ setEditForm }) => {
     discount: "",
     category: "",
   });
+  /***jaybee***/
+  const [errors, setErrors] = useState({});
+  const [pic, setPic] = useState(null);
   const itemId = sessionStorage.getItem("itemId")
 
   const navigate = useNavigate();
@@ -33,6 +38,7 @@ const EditForm = ({ setEditForm }) => {
           discount: data.discount || 0,
           category: data.category || "",
         });
+        setPic(itemPic(data));
       }
     });
   }, [getItemById, itemId]);
@@ -42,89 +48,125 @@ const EditForm = ({ setEditForm }) => {
     setFormData((prevInput) => ({ ...prevInput, [name]: value }));
   };
 
+  /***jaybee***/
+  // check the fields, save, then either back to the list or to the picture page
+  const save = async (thenPicture) => {
+    const found = checkItem(formData);
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      focusFirstError(found, "edit");
+      return;
+    }
+    const item = await editItemById(itemId, formData);
+
+    if (item) {
+      if (thenPicture) {
+        setFormData({
+          itemTitle: "",
+          description: "",
+          itemCost: "",
+          discount: "",
+          category: "",
+        });
+
+        navigate("/admin/upload");
+      } else {
+        setEditForm(false);
+        // toast.success("Item Updated Succesfully!"); // Store (editItemById) already shows the message, was coming twice
+      }
+    }
+  };
+
+  const field = (name) => ({
+    id: `edit-${name}`,
+    name,
+    value: formData[name],
+    onChange: handleChange,
+    "aria-invalid": errors[name] ? "true" : undefined,
+    "aria-describedby": errors[name] ? `edit-${name}-error` : undefined,
+  });
+  const errorOf = (name) =>
+    errors[name] && (
+      <p className="adm-error" id={`edit-${name}-error`}>
+        {errors[name]}
+      </p>
+    );
+
   return (
     <>
-      <div className="edititem">
-        <h3>Edit your item</h3>
-        <form>
-          <input
-            type="text"
-            placeholder="Item Title"
-            name="itemTitle"
-            value={formData.itemTitle}
-            onChange={handleChange}
-          />
-          <textarea
-            className="description"
-            placeholder="Description"
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-          />
-
-          <input
-            type="number"
-            placeholder="Item Cost"
-            name="itemCost"
-            value={formData.itemCost}
-            onChange={handleChange}
-          />
-          <input
-            type="number"
-            placeholder="Item Discount"
-            name="discount"
-            value={formData.discount}
-            onChange={handleChange}
-          />
-          {/***jaybee***/}
-          <select
-            name="category"
-            value={formData.category}
-            onChange={handleChange}
+      {/***jaybee***/}
+      <div className="adm-form-layout">
+        <div className="adm-card adm-form-card">
+          <h2>Item details</h2>
+          <form
+            className="adm-form"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              save(false);
+            }}
           >
-            <option value="">Select Category</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </form>
-        <button
-          onClick={async () => {
-            const item = await editItemById(itemId, formData);
+            <div className="adm-field adm-field--full">
+              <label htmlFor="edit-itemTitle">Item name</label>
+              <input type="text" {...field("itemTitle")} />
+              {errorOf("itemTitle")}
+            </div>
+            <div className="adm-field adm-field--full">
+              <label htmlFor="edit-description">Description</label>
+              <textarea className="description" {...field("description")} />
+              {errorOf("description")}
+            </div>
 
-            if (item) {
-              setEditForm(false);
-              /***jaybee***/
-              // toast.success("Item Updated Succesfully!"); // Store (editItemById) already shows the message, was coming twice
-            }
-          }}
-        >
-          Save
-        </button>
+            <div className="adm-field">
+              <label htmlFor="edit-itemCost">Price (₹)</label>
+              <input type="number" inputMode="numeric" min="1" {...field("itemCost")} />
+              {errorOf("itemCost")}
+            </div>
+            <div className="adm-field">
+              <label htmlFor="edit-discount">Discount (%)</label>
+              <input type="number" inputMode="numeric" min="0" max="100" {...field("discount")} />
+              {errorOf("discount")}
+            </div>
+            {/***jaybee***/}
+            <div className="adm-field adm-field--full">
+              <label htmlFor="edit-category">Category</label>
+              <select {...field("category")}>
+                <option value="">Select Category</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+              {errorOf("category")}
+            </div>
 
-        <button
-          className="create"
-          onClick={async () => {
-            const item = await editItemById(itemId, formData);
+            <div className="adm-form-actions adm-field--full">
+              <button type="submit" className="adm-btn adm-btn--dark" disabled={loading}>
+                {loading ? "Saving..." : "Save changes"}
+              </button>
 
-            if (item) {
-              setFormData({
-                itemTitle: "",
-                description: "",
-                itemCost: "",
-                discount: "",
-                category: "",
-              });
+              <button
+                type="button"
+                className="adm-btn adm-btn--line"
+                disabled={loading}
+                onClick={() => save(true)}
+              >
+                Save and change picture{" "}
+                <ImForward style={{ fontSize: "12px", marginLeft: "4px" }} />
+              </button>
+              <button
+                type="button"
+                className="adm-btn adm-btn--line"
+                onClick={() => setEditForm(false)}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
 
-              navigate("/admin/upload");
-            }
-          }}
-        >
-          Edit and continue{" "}
-          <ImForward style={{ fontSize: "12px", marginLeft: "10px" }} />
-        </button>
+        <ItemPreview data={formData} pic={pic} />
       </div>
     </>
   );
