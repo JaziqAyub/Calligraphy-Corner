@@ -11,6 +11,22 @@ body {
 }
 
 /***jaybee***/
+/* one left / right line for the whole site - navbar, page titles, content and footer all start and end here */
+:root {
+  --page-edge: 100px;
+}
+@media screen and (max-width: 1300px) {
+  :root {
+    --page-edge: 3rem;
+  }
+}
+@media screen and (max-width: 764px) {
+  :root {
+    --page-edge: 1.25rem;
+  }
+}
+
+/***jaybee***/
 /* green banner on top of cart / orders / policy pages (same as shop hero) */
 .page-hero {
   background-color: #3e5b52;
@@ -82,4 +98,10 @@ body {
   .page-hero > p {
     font-size: 2rem;
   }
+}
+
+/***jaybee***/
+.page-hero {
+  padding-left: var(--page-edge);
+  padding-right: var(--page-edge);
 }
