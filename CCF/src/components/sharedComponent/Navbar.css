@@ -380,3 +380,71 @@
     display: block;
   }
 }
+
+/***jaybee***/
+/* logo and menu icon on the same left / right line as the pages (was 102px on the left, 32px on the right) */
+.navbar {
+  padding-left: var(--page-edge);
+  padding-right: var(--page-edge);
+}
+.logowhole {
+  margin-left: 0;
+}
+.dropdown > ul {
+  margin-right: var(--page-edge);
+}
+/* the right margin takes some room, so a bit less space before the links */
+@media screen and (min-width: 1501px) {
+  .navbar > ul {
+    margin-left: 9rem;
+  }
+}
+@media screen and (min-width: 1301px) and (max-width: 1500px) {
+  .navbar > ul {
+    margin-left: 4rem;
+    gap: 1.5rem;
+  }
+}
+@media screen and (min-width: 765px) and (max-width: 1300px) {
+  .navbar > ul,
+  .navbar:has(.welcome-link) > ul {
+    margin-left: 1.25rem;
+  }
+}
+@media screen and (min-width: 1301px) and (max-width: 1365px) {
+  .navbar .welcome-text {
+    display: none;
+  }
+  .navbar .welcome-icon {
+    display: block;
+  }
+}
+/* long names don't push the menu out */
+.navbar .welcome-text {
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/***jaybee***/
+/* the whole login button clicks, not only the word inside it */
+.login-button {
+  padding: 0;
+}
+.login-button > a {
+  display: block;
+  padding: 7px 14px;
+}
+@media screen and (max-width: 764px) {
+  .login-button > a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+}
+@media screen and (max-width: 764px) {
+  .login-button {
+    margin-right: 0;
+  }
+}
