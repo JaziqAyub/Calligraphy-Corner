@@ -138,3 +138,51 @@
   display: flex;
   gap: 12px;
 }
+
+/***jaybee***/
+/* footer on the same left / right line as the navbar and pages, columns spaced evenly */
+.footer {
+  box-sizing: border-box;
+  padding-left: var(--page-edge);
+  padding-right: var(--page-edge);
+}
+.footerHeading {
+  margin-left: 0;
+}
+.footerGrid {
+  width: 100%;
+  gap: 2rem;
+}
+.gridCol1,
+.gridCol2,
+.gridCol3,
+.gridCol4 {
+  margin-left: 0;
+}
+.footer > hr {
+  margin-left: 0 !important;
+  width: 100% !important;
+}
+.footerOutro {
+  margin-left: 0;
+  width: 100%;
+}
+@media (max-width: 768px) {
+  .footerGrid {
+    margin: 1rem 0 0;
+    gap: 1rem 2rem;
+  }
+  /* links big enough for a thumb */
+  .footer li a,
+  .outroTerms a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+/* phones - bullets inside the left line instead of hanging near the screen edge */
+@media (max-width: 768px) {
+  .footer ul {
+    padding-left: 1rem;
+  }
+}
