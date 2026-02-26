@@ -904,3 +904,145 @@ body {
   }
 }
 
+
+/***jaybee***/
+/* home text starts on the same left line as the navbar logo (hero was 100px, the others 6.5% / 6.7%) */
+.herohead1,
+.featureSection,
+.chooseWrite {
+  margin-left: var(--page-edge);
+}
+.artist p {
+  width: calc(100% - 2 * var(--page-edge));
+}
+/* text on the right of the pictures: heading, list and button start on one line and stop at the right line
+   (the 480px grid went past it, at 1280 the list was 5px from the screen edge) */
+@media (min-width: 769px) {
+  .customWrite {
+    margin-right: var(--page-edge);
+    min-width: 0;
+  }
+  .customGrid {
+    max-width: 100%;
+    width: auto;
+    margin-left: 5rem;
+  }
+  .customGrid div {
+    width: auto;
+    margin-left: 0;
+  }
+  .customButton {
+    margin-left: 0;
+    min-width: fit-content;
+  }
+}
+@media (min-width: 769px) and (max-width: 1100px) {
+  .customGrid {
+    margin-left: 3rem;
+  }
+}
+@media (max-width: 768px) {
+  .herohead1,
+  .featureSection,
+  .chooseWrite,
+  .customHeading > h1,
+  .customHeading > p,
+  .customGrid {
+    margin-left: var(--page-edge);
+    margin-right: var(--page-edge);
+  }
+  .herohead1 {
+    max-width: none;
+  }
+  .customHeading > h1,
+  .customHeading > p,
+  .customGrid {
+    width: auto;
+  }
+  /* button is inside the grid, so it just fills it */
+  .customButton {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+/* phones - hero buttons full width under the text instead of centred */
+@media (max-width: 480px) {
+  .hero-btn1,
+  .hero-btn2 {
+    width: 100%;
+    margin: 1rem 0 0;
+  }
+}
+/* feature pictures end on the right line (at 800px the last one was 7px from the screen edge),
+   the "why choose us" picture too */
+@media (min-width: 769px) {
+  .featureSection {
+    margin-right: var(--page-edge);
+  }
+  .featureImgs {
+    margin-left: auto;
+    gap: 2.6vw;
+  }
+  .chooseImg .chaar img {
+    display: block;
+    margin-left: auto;
+    margin-right: var(--page-edge);
+  }
+}
+/* testimonial arrows sit on the side lines (left value = side line minus where the centred box starts) */
+@media (min-width: 769px) and (max-width: 1535px) {
+  .arrow-left {
+    left: calc(var(--page-edge) - 17.45vw);
+  }
+  .arrow-right {
+    right: calc(var(--page-edge) - 17.45vw);
+  }
+}
+@media (min-width: 1536px) {
+  .arrow-left {
+    left: calc(var(--page-edge) - 50vw + 500px);
+  }
+  .arrow-right {
+    right: calc(var(--page-edge) - 50vw + 500px);
+  }
+}
+/* "and many more things" centred under the middle picture
+   (middle of the pictures = right line - 1.5 pictures - 1 gap, the text box is 300px) */
+@media (min-width: 769px) {
+  .blinking-text {
+    text-align: center;
+  }
+}
+@media (min-width: 769px) and (max-width: 1535px) {
+  .blinking-text {
+    margin-left: calc(70.055vw - var(--page-edge) - 150px);
+  }
+}
+@media (min-width: 1536px) {
+  .blinking-text {
+    margin-left: calc(97.4vw - var(--page-edge) - 26.25rem - 150px);
+  }
+}
+/* phones / tablets - feature pictures fill the space between the side lines (were 280px or 90% and centred) */
+@media (max-width: 768px) {
+  .featureImgs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+  .featureImgs > div > p {
+    text-align: center;
+  }
+  .featureImgs > div > img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 7 / 8;
+    object-fit: cover;
+  }
+}
+@media (max-width: 480px) {
+  .featureImgs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
