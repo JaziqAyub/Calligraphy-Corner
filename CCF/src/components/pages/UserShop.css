@@ -402,3 +402,49 @@ body {
     margin-top: 1.5rem;
   }
 }
+
+/***jaybee***/
+/* title, filters and items on the page's left / right line (title was 6.7rem, items were centred on their own) */
+.heroShop > p,
+.shop-filters {
+  margin-left: var(--page-edge);
+  margin-right: var(--page-edge);
+}
+.useritems {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  justify-items: stretch;
+  padding-left: var(--page-edge);
+  padding-right: var(--page-edge);
+}
+.useritem {
+  max-width: none;
+}
+/* cards can be wider now, so the picture is cropped instead of stretched */
+.useritem-image {
+  object-fit: cover;
+}
+@media (max-width: 768px) {
+  .heroShop > p,
+  .shop-filters {
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: var(--page-edge);
+    padding-right: var(--page-edge);
+  }
+  .filter-chips {
+    margin-left: calc(var(--page-edge) * -1);
+    margin-right: calc(var(--page-edge) * -1);
+    padding-left: var(--page-edge);
+    padding-right: var(--page-edge);
+  }
+}
+/* phones - chips, sort and card buttons tall enough for a thumb */
+@media (max-width: 768px) {
+  .chip,
+  .filter-sort select,
+  .useradd-cart-btn,
+  .userbuy-now-btn {
+    min-height: 44px;
+  }
+}
