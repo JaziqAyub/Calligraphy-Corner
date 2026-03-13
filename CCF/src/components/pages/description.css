@@ -195,3 +195,30 @@
     padding: 5px 12px;
   }
 }
+
+/***jaybee***/
+/* picture on the left line, info box runs to the right line (it used to stop 330px short) */
+.item-detail-container {
+  margin-left: var(--page-edge);
+  margin-right: var(--page-edge);
+}
+.item-detail-info {
+  flex: 1;
+  max-width: none;
+}
+/* category as a small tag everywhere, like on phones (55% wide grey bar with centred text before) */
+.item-detail-info p:nth-of-type(4) {
+  width: auto;
+  display: inline-block;
+  padding: 5px 12px;
+}
+/* phones - quantity and buttons tall enough for a thumb */
+@media (max-width: 768px) {
+  .qty-picker button {
+    height: 44px;
+  }
+  .userdescadd-cart-btn,
+  .userdescbuy-now-btn {
+    min-height: 44px;
+  }
+}
