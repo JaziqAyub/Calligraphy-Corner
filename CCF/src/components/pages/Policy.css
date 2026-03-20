@@ -22,3 +22,12 @@
     font-weight: 600;
   }
 }
+
+/***jaybee***/
+/* text starts under the page title, kept 800px wide so the lines stay easy to read */
+.policy-content {
+  margin-left: var(--page-edge);
+  margin-right: var(--page-edge);
+  padding-left: 0;
+  padding-right: 0;
+}

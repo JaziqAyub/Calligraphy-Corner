@@ -142,3 +142,13 @@
     align-items: center;
   }
 }
+
+/***jaybee***/
+/* cart starts under the "Your Cart" title and ends on the page's right line */
+.cart-content {
+  max-width: none;
+  margin-left: var(--page-edge);
+  margin-right: var(--page-edge);
+  padding-left: 0;
+  padding-right: 0;
+}
