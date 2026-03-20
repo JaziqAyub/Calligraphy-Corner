@@ -867,3 +867,20 @@
     transform: none;
   }
 }
+
+/***jaybee***/
+/* admin pages on the same left / right line as the navbar */
+.adm-wrap {
+  max-width: none;
+  padding-left: var(--page-edge);
+  padding-right: var(--page-edge);
+}
+@media (max-width: 768px) {
+  /* swipe row of chips reaches the screen edges but starts on the page line */
+  .adm-chips {
+    margin-left: calc(var(--page-edge) * -1);
+    margin-right: calc(var(--page-edge) * -1);
+    padding-left: var(--page-edge);
+    padding-right: var(--page-edge);
+  }
+}
