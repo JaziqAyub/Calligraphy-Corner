@@ -37,3 +37,18 @@
     background-color: #6fcd55;
     transform: scale(1.05);
 }
+/***jaybee***/
+@media (max-width: 768px) {
+  .no-page-container a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+}
+/* text stays between the side lines and centred like the 404 above it */
+.no-page-container {
+  padding-left: var(--page-edge);
+  padding-right: var(--page-edge);
+  text-align: center;
+}

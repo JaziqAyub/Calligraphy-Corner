@@ -34,3 +34,15 @@
     }
   }
   
+/***jaybee***/
+/* card stays inside the page's side lines (was 16px past them on tablets) */
+.about-container {
+  padding-left: var(--page-edge);
+  padding-right: var(--page-edge);
+}
+/* tablets - card fills the space between the side lines instead of sitting 14px inside them */
+@media screen and (max-width: 1100px) {
+  .about-container p {
+    max-width: none;
+  }
+}

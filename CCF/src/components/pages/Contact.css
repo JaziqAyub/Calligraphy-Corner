@@ -117,3 +117,23 @@
     flex-direction: column;
   }
 }
+
+/***jaybee***/
+@media (max-width: 768px) {
+  .contact-container {
+    padding-left: var(--page-edge);
+    padding-right: var(--page-edge);
+  }
+}
+@media (max-width: 768px) {
+  .contact-insta {
+    min-height: 44px;
+  }
+}
+/* phones - icon above the two lines of text, both centred like the rest of the card */
+@media (max-width: 600px) {
+  .contact-insta {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
