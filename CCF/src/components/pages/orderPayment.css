@@ -169,3 +169,15 @@ body {
   color: #3e5b52;
   font-weight: 600;
 }
+
+/***jaybee***/
+/* phones - boxes fill the page between the side lines */
+@media (max-width: 768px) {
+  .order-payment-container {
+    padding-left: var(--page-edge);
+    padding-right: var(--page-edge);
+  }
+  .item-order {
+    width: auto;
+  }
+}
