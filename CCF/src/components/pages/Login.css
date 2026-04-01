@@ -11,3 +11,11 @@
     color: rgb(205, 136, 9);
     }
 }
+/***jaybee***/
+@media (max-width: 768px) {
+  .forgotpass > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

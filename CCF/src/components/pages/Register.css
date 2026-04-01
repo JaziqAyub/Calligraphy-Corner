@@ -113,3 +113,13 @@
     padding: 1.5rem;
   }
 }
+
+/***jaybee***/
+/* forms on phones sit on the same side lines as the rest of the page */
+@media (max-width: 768px) {
+  .register,
+  .forgotpasscontainer {
+    padding-left: var(--page-edge);
+    padding-right: var(--page-edge);
+  }
+}
