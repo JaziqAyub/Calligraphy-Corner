@@ -130,3 +130,18 @@
   animation-delay: 0.9s;
 }
 
+
+/***jaybee***/
+/* the three buttons same width so they line up under the title, and tall enough to tap */
+.landRegister button,
+.landLogin button,
+.website button {
+  min-width: 220px;
+  min-height: 44px;
+}
+/* small phones - title was touching the screen edges */
+@media (max-width: 480px) {
+  .landing-container > h1 {
+    font-size: 2.2rem;
+  }
+}
